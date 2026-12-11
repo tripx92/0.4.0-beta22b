@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Strudel — справочник</title><style>
+:root{--bg:#1E1E1E;--p:#262626;--p2:#333333;--ln:#454545;--tx:#E6E6E6;--dim:#9A9A9A;--or:#FF764D;--gr:#7CD992;--cy:#5CC8E8;--ye:#F2D04B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Roboto,Arial,sans-serif;font-size:15px;line-height:1.5}
+body{padding:12px 14px 60px;max-width:900px;margin:0 auto}
+h1{font-size:21px;margin:6px 0 2px;color:var(--or)} h2{font-size:17px;margin:26px 0 8px;color:var(--or);border-bottom:1px solid var(--ln);padding-bottom:4px}
+h3{font-size:14px;margin:16px 0 4px;color:var(--cy)}
+p{margin:6px 0} .dim{color:var(--dim)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+nav a{color:var(--tx);background:var(--p2);border-radius:4px;padding:6px 10px;text-decoration:none;font-size:13px}
+code,.ex{font-family:"Roboto Mono",monospace,Consolas}
+code{background:var(--p2);padding:1px 5px;border-radius:3px;color:var(--ye);font-size:13px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;margin:8px 0}
+.try{display:flex;align-items:center;gap:8px;background:#0B1218;border:1px solid var(--ln);border-radius:5px;padding:6px 8px;margin:6px 0}
+.try .ex{flex:1;color:var(--gr);font-size:13px;word-break:break-all;white-space:pre-wrap}
+.try button{flex:none;min-width:84px;min-height:36px;background:var(--or);color:#111;border:0;border-radius:4px;font-weight:bold;font-size:13px}
+.try button:active{filter:brightness(1.25)}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13.5px}
+th,td{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top} th{background:var(--p2);color:var(--or)}
+tr:nth-child(even) td{background:#222}
+.tag{display:inline-block;background:var(--p2);color:var(--cy);border-radius:3px;padding:1px 6px;margin:2px 3px 2px 0;font-family:monospace;font-size:13px}
+.grid{display:flex;flex-wrap:wrap;gap:4px}
+.beats{display:flex;gap:2px;margin:6px 0}.beats div{flex:1;background:var(--p2);text-align:center;padding:4px 0;border-radius:3px;font-size:12px}
+.beats div.on{background:var(--or);color:#111}
+</style></head><body>
+<h1>Strudel · live-coding в TreeDAW</h1><p class="dim">Код пишется на английском (<code>s()</code>, <code>note()</code>, <code>.fast()</code> …) — так же, как в оригинальном Strudel/TidalCycles. Нажмите <b>Попробовать</b> рядом с любым примером: код попадёт в редактор, справка закроется и клип начнёт играть.</p><nav><a href="#logic">Логика</a><a href="#mini">Мини-нотация</a><a href="#funcs">Функции</a><a href="#drums">Барабаны</a><a href="#synth">Тембры</a><a href="#genres">Жанры</a><a href="#tips">Советы</a></nav>
+<h2 id="logic">1. Логика работы</h2>
+<p>Паттерн — это <b>один цикл</b>. В TreeDAW <b>1 цикл = 1 такт = 4 доли</b>. Всё, что записано в строке, делится <b>поровну пробелами</b> на шаги этого цикла.</p>
+<div class="card"><b>"bd sn bd sn"</b> → 4 шага, каждый = 1 доля<div class="beats"><div class="on">bd · 1</div><div>sn · 2</div><div class="on">bd · 3</div><div>sn · 4</div></div><b>"bd sn"</b> → 2 шага, каждый = 2 доли</div>
+<div class="try"><span class="ex">s("bd sn bd sn")</span><button data-code="s(&quot;bd sn bd sn&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">s("bd sn")</span><button data-code="s(&quot;bd sn&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Группировка <code>[ ]</code></h3><p>Скобки вкладывают шаги в один шаг: <code>[hh hh]</code> занимает место одного шага и делится пополам.</p>
+<div class="try"><span class="ex">s("bd [hh hh] sn [hh hh hh]")</span><button data-code="s(&quot;bd [hh hh] sn [hh hh hh]&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Полифония <code>,</code></h3><p>Запятая накладывает слои друг на друга — они играют одновременно (аккорды, бочка + хэт).</p>
+<div class="try"><span class="ex">s("bd ~ bd ~, hh*8")</span><button data-code="s(&quot;bd ~ bd ~, hh*8&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">note("[c3,e3,g3] [d3,f3,a3]")</span><button data-code="note(&quot;[c3,e3,g3] [d3,f3,a3]&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Чередование по циклам <code>&lt; &gt;</code></h3><p>В угловых скобках играется <b>один</b> вариант за цикл, по очереди: 1-й такт — первый, 2-й — второй и т. д. Длина клипа становится равной числу вариантов.</p>
+<div class="try"><span class="ex">s("bd &lt;sn cp&gt; bd &lt;rm [sn sn]&gt;")</span><button data-code="s(&quot;bd &lt;sn cp&gt; bd &lt;rm [sn sn]&gt;&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">note("&lt;c3 e3 g3 b3&gt;")</span><button data-code="note(&quot;&lt;c3 e3 g3 b3&gt;&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h2 id="mini">2. Таблица мини-нотации</h2>
+<table><tr><th>Знак</th><th>Что делает</th><th>Пример</th></tr>
+<tr><td><code>~</code></td><td>пауза (тишина на один шаг)</td><td><div class="try"><span class="ex">s("bd ~ sn ~")</span><button data-code="s(&quot;bd ~ sn ~&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>*2</code></td><td>ускорение: шаг играется 2 раза за своё время</td><td><div class="try"><span class="ex">s("bd hh*2 sn hh*3")</span><button data-code="s(&quot;bd hh*2 sn hh*3&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>/2</code></td><td>замедление: шаг растягивается на 2 цикла</td><td><div class="try"><span class="ex">note("c3 e3/2")</span><button data-code="note(&quot;c3 e3/2&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>!3</code></td><td>повтор: 3 одинаковых шага подряд</td><td><div class="try"><span class="ex">s("bd!3 sn")</span><button data-code="s(&quot;bd!3 sn&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>@3</code></td><td>вес: шаг в 3 раза длиннее остальных</td><td><div class="try"><span class="ex">note("c3@3 e3")</span><button data-code="note(&quot;c3@3 e3&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>?</code></td><td>вероятность: шаг случайно выпадает (50 %)</td><td><div class="try"><span class="ex">s("hh*8?")</span><button data-code="s(&quot;hh*8?&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>(3,8)</code></td><td>евклидов ритм: 3 удара равномерно на 8 шагов</td><td><div class="try"><span class="ex">s("bd(3,8)")</span><button data-code="s(&quot;bd(3,8)&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>(3,8,2)</code></td><td>то же со сдвигом на 2 шага</td><td><div class="try"><span class="ex">s("bd(3,8,2)")</span><button data-code="s(&quot;bd(3,8,2)&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>[a b]</code></td><td>группа внутри шага</td><td><div class="try"><span class="ex">s("bd [sn sn]")</span><button data-code="s(&quot;bd [sn sn]&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>a, b</code></td><td>слои одновременно</td><td><div class="try"><span class="ex">s("bd*2, hh*4")</span><button data-code="s(&quot;bd*2, hh*4&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>&lt;a b&gt;</code></td><td>один вариант за цикл</td><td><div class="try"><span class="ex">s("&lt;bd sn&gt;*2")</span><button data-code="s(&quot;&lt;bd sn&gt;*2&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+</table>
+<p class="dim">Знаки можно комбинировать: <code>bd(3,8)*2</code>, <code>[bd sn]!2</code>, <code>hh*4?</code>.</p>
+<div class="try"><span class="ex">s("bd(3,8) hh*4?, ~ cp")</span><button data-code="s(&quot;bd(3,8) hh*4?, ~ cp&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h2 id="funcs">3. Генераторы и методы</h2>
+<h3>Генераторы (с чего начинается код)</h3>
+<table><tr><th>Функция</th><th>Что принимает</th><th>Пример</th></tr>
+<tr><td><code>s("…") / sound("…")</code></td><td>имена барабанов (bd sn hh …)</td><td><div class="try"><span class="ex">s("bd sn hh oh")</span><button data-code="s(&quot;bd sn hh oh&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>note("…")</code></td><td>имена нот (c3 eb2 g#4) или номера MIDI</td><td><div class="try"><span class="ex">note("c3 eb3 g3 bb3")</span><button data-code="note(&quot;c3 eb3 g3 bb3&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>n("…")</code></td><td>смещения в полутонах от C3 (0 = C3)</td><td><div class="try"><span class="ex">n("0 3 7 10")</span><button data-code="n(&quot;0 3 7 10&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+</table>
+<h3>Методы (добавляются через точку)</h3>
+<table><tr><th>Метод</th><th>Что делает</th><th>Пример</th></tr>
+<tr><td><code>.fast(n)</code></td><td>в n раз быстрее (паттерн целиком)</td><td><div class="try"><span class="ex">s("bd sn").fast(2)</span><button data-code="s(&quot;bd sn&quot;).fast(2)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.slow(n)</code></td><td>в n раз медленнее</td><td><div class="try"><span class="ex">note("c3 e3 g3 b3").slow(2)</span><button data-code="note(&quot;c3 e3 g3 b3&quot;).slow(2)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.rev()</code></td><td>играть задом наперёд</td><td><div class="try"><span class="ex">n("0 2 4 7").rev()</span><button data-code="n(&quot;0 2 4 7&quot;).rev()" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.add(n)</code></td><td>сдвиг высоты на n полутонов (не для барабанов)</td><td><div class="try"><span class="ex">n("0 3 7").add(12)</span><button data-code="n(&quot;0 3 7&quot;).add(12)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.gain(x)</code></td><td>громкость 0…2 (velocity нот)</td><td><div class="try"><span class="ex">s("hh*8").gain(0.5)</span><button data-code="s(&quot;hh*8&quot;).gain(0.5)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.lpf(hz)</code></td><td>фильтр низких частот, 20…20000 Гц</td><td><div class="try"><span class="ex">note("c2 c2 eb2 g2").s("sawtooth").lpf(600)</span><button data-code="note(&quot;c2 c2 eb2 g2&quot;).s(&quot;sawtooth&quot;).lpf(600)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.hpf(hz)</code></td><td>фильтр высоких частот</td><td><div class="try"><span class="ex">note("c4 e4 g4").s("square").hpf(500)</span><button data-code="note(&quot;c4 e4 g4&quot;).s(&quot;square&quot;).hpf(500)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.lpf(sine.range(a,b))</code></td><td>плавающая частота среза: LFO sine/tri/saw/square; можно добавить .slow(n) / .fast(n)</td><td><div class="try"><span class="ex">note("c2 [~ c3] eb2 g1").s("sawtooth").lpf(sine.range(300, 2400))</span><button data-code="note(&quot;c2 [~ c3] eb2 g1&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 2400))" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.every(n, "rev")</code></td><td>каждый n-й цикл применяется "rev" или "fast2"</td><td><div class="try"><span class="ex">note("c3 e3 g3 b3").every(4, "rev")</span><button data-code="note(&quot;c3 e3 g3 b3&quot;).every(4, &quot;rev&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+<tr><td><code>.s("name")</code></td><td>выбрать тембр (см. «Тембры»)</td><td><div class="try"><span class="ex">note("c3 g3").s("pluck")</span><button data-code="note(&quot;c3 g3&quot;).s(&quot;pluck&quot;)" onclick="tryIt(this)">Попробовать</button></div></td></tr>
+</table>
+<h2 id="drums">4. Барабаны (для s и sound)</h2>
+<table><tr><th>Имя</th><th>Звук</th><th>Синонимы</th></tr>
+<tr><td><span class="tag">bd</span></td><td>бас-барабан</td><td class="dim">kick</td></tr>
+<tr><td><span class="tag">sn</span></td><td>малый барабан</td><td class="dim">sd, snare</td></tr>
+<tr><td><span class="tag">hh</span></td><td>закрытый хэт</td><td class="dim">ch</td></tr>
+<tr><td><span class="tag">oh</span></td><td>открытый хэт</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">cp</span></td><td>клэп</td><td class="dim">clap</td></tr>
+<tr><td><span class="tag">rm</span></td><td>римшот</td><td class="dim">rim</td></tr>
+<tr><td><span class="tag">cy</span></td><td>тарелка / крэш</td><td class="dim">cr, crash</td></tr>
+<tr><td><span class="tag">sh</span></td><td>шейкер</td><td class="dim">shaker</td></tr>
+<tr><td><span class="tag">lt</span></td><td>том низкий</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">mt</span></td><td>том средний</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">ht</span></td><td>том высокий</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">cb</span></td><td>коубелл</td><td class="dim">cow</td></tr>
+<tr><td><span class="tag">fx</span></td><td>эффект-удар (зап)</td><td class="dim">zap</td></tr>
+</table>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd], hh*8, ~ ~ ~ oh")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd], hh*8, ~ ~ ~ oh&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">s("bd lt mt ht cy")</span><button data-code="s(&quot;bd lt mt ht cy&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">s("[~ rm]*2, sh*8, ~ cp ~ cb").gain(0.8)</span><button data-code="s(&quot;[~ rm]*2, sh*8, ~ cp ~ cb&quot;).gain(0.8)" onclick="tryIt(this)">Попробовать</button></div>
+<h2 id="synth">5. Тембры (метод .s)</h2>
+<p>Для <code>note()</code> и <code>n()</code> тембр выбирается через <code>.s("…")</code>.</p>
+<table><tr><th>Имя</th><th>Характер</th></tr>
+<tr><td><span class="tag">sawtooth</span></td><td>(saw) богатый пилообразный — басы и лиды</td></tr>
+<tr><td><span class="tag">square</span></td><td>полый прямоугольный</td></tr>
+<tr><td><span class="tag">sine</span></td><td>чистый синус — саб-бас</td></tr>
+<tr><td><span class="tag">triangle</span></td><td>(tri) мягкий треугольный</td></tr>
+<tr><td><span class="tag">fm</span></td><td>FM: металлические колокольные тембры</td></tr>
+<tr><td><span class="tag">wavetable</span></td><td>(wt) волновые таблицы, живой тембр</td></tr>
+<tr><td><span class="tag">pluck</span></td><td>щипок струны (Karplus-Strong)</td></tr>
+<tr><td><span class="tag">drums</span></td><td>барабаны General-MIDI-карты: ноты 36–51 → bd…fx</td></tr>
+</table>
+<div class="try"><span class="ex">note("c2 c2 eb2 g2").s("sawtooth").lpf(500)</span><button data-code="note(&quot;c2 c2 eb2 g2&quot;).s(&quot;sawtooth&quot;).lpf(500)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">note("c1 ~ c1 eb1").s("sine")</span><button data-code="note(&quot;c1 ~ c1 eb1&quot;).s(&quot;sine&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">note("c4 e4 g4 e4").s("square").gain(0.6)</span><button data-code="note(&quot;c4 e4 g4 e4&quot;).s(&quot;square&quot;).gain(0.6)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">n("0 3 7 10 12 10 7 3").add(12).s("fm")</span><button data-code="n(&quot;0 3 7 10 12 10 7 3&quot;).add(12).s(&quot;fm&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">note("&lt;c3 e3 g3 b3&gt;*4").s("pluck")</span><button data-code="note(&quot;&lt;c3 e3 g3 b3&gt;*4&quot;).s(&quot;pluck&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<div class="try"><span class="ex">note("[c3,e3,g3] [bb2,d3,f3]").s("wavetable").slow(2)</span><button data-code="note(&quot;[c3,e3,g3] [bb2,d3,f3]&quot;).s(&quot;wavetable&quot;).slow(2)" onclick="tryIt(this)">Попробовать</button></div>
+<h2 id="genres">Жанры: готовые пресеты</h2>
+<p>Рекомендуемый темп указан в названии - выставьте его в BPM. Один клип играет один тембр, поэтому бас, аккорды и барабаны - отдельные пресеты на разных дорожках.</p>
+<h3>Phonk: Drift Cowbell (130 BPM)</h3><p class="dim">Мелодия на коровьем колокольчике с прямой бочкой и хэтами.</p>
+<div class="try"><span class="ex">s("bd*4, cb ~ [cb cb] ~ cb ~ cb [~ cb], [~ hh]*4").gain(0.9)</span><button data-code="s(&quot;bd*4, cb ~ [cb cb] ~ cb ~ cb [~ cb], [~ hh]*4&quot;).gain(0.9)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Phonk: 808 Bassline (130 BPM)</h3><p class="dim">Тяжёлый суб-бас 808 в синкопированном ритме с клэпом и хэтами.</p>
+<div class="try"><span class="ex">s("808 ~ [~ 808] ~ 808 ~ ~ [808 808], ~ ~ ~ ~ cp ~ ~ ~, hh*8")</span><button data-code="s(&quot;808 ~ [~ 808] ~ 808 ~ ~ [808 808], ~ ~ ~ ~ cp ~ ~ ~, hh*8&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Trap: Hi-Hat Rolls (140 BPM)</h3><p class="dim">Быстрые трели хэтов hh*6 / hh*8 поверх 808 и снейра.</p>
+<div class="try"><span class="ex">s("808(3,8), ~ ~ ~ ~ sn ~ ~ ~, hh*8 hh*8 [hh*6 hh*3] hh*8")</span><button data-code="s(&quot;808(3,8), ~ ~ ~ ~ sn ~ ~ ~, hh*8 hh*8 [hh*6 hh*3] hh*8&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>DnB: 2-Step Beat (175 BPM)</h3><p class="dim">Классический ломаный грув с 16-ми хэтами и сбивками < >.</p>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd], hh*16, &lt;~ ~ ~ [~ cp*2]&gt;")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd], hh*16, &lt;~ ~ ~ [~ cp*2]&gt;&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>DnB: Reese / Neuro Bass (175 BPM)</h3><p class="dim">Рычащий бас на wavetable с плавающим фильтром.</p>
+<div class="try"><span class="ex">note("c1 [~ c1] eb1 &lt;g1 f1&gt;").s("wavetable").lpf(sine.range(160, 2200))</span><button data-code="note(&quot;c1 [~ c1] eb1 &lt;g1 f1&gt;&quot;).s(&quot;wavetable&quot;).lpf(sine.range(160, 2200))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>DnB: Liquid FM Arp (174 BPM)</h3><p class="dim">Мягкое жидкое арпеджио на FM с меняющимися аккордами.</p>
+<div class="try"><span class="ex">n("&lt;[0 3 7 10 12 10 7 3] [8 12 15 19 20 19 15 12] [5 8 12 15 17 15 12 8] [7 11 14 17 19 17 14 11]&gt;").s("fm").lpf(1600).gain(0.75)</span><button data-code="n(&quot;&lt;[0 3 7 10 12 10 7 3] [8 12 15 19 20 19 15 12] [5 8 12 15 17 15 12 8] [7 11 14 17 19 17 14 11]&gt;&quot;).s(&quot;fm&quot;).lpf(1600).gain(0.75)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>DnB: Jungle Chop (172 BPM)</h3><p class="dim">Рубленый джангл-брейк, каждый 4-й цикл в обратную сторону.</p>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd] [~ sn] bd sn [rm sn], hh*8").every(4, "rev")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd] [~ sn] bd sn [rm sn], hh*8&quot;).every(4, &quot;rev&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Tech House: Club Groove (126 BPM)</h3><p class="dim">Плотная прямая бочка, клэп, оффбит-хэт.</p>
+<div class="try"><span class="ex">s("bd*4, ~ cp ~ cp, [~ oh]*4, hh*8").gain(0.9)</span><button data-code="s(&quot;bd*4, ~ cp ~ cp, [~ oh]*4, hh*8&quot;).gain(0.9)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Tech House: Rolling Bass (126 BPM)</h3><p class="dim">Упругий качающий басовый рисунок под клубный грув.</p>
+<div class="try"><span class="ex">note("[~ c2 ~ c2] [~ c2 eb2 ~] [~ c2 ~ g1] [~ c2 bb1 ~]").s("sawtooth").lpf(sine.range(250, 1400))</span><button data-code="note(&quot;[~ c2 ~ c2] [~ c2 eb2 ~] [~ c2 ~ g1] [~ c2 bb1 ~]&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(250, 1400))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Techno: Acid 303 (132 BPM)</h3><p class="dim">Пульсирующая 16-дольная кислотная линия с плавающим резонансным срезом.</p>
+<div class="try"><span class="ex">note("c2 c2 [c3 c2] eb2 c2 [g2 c2] c3 c2").s("sawtooth").lpf(sine.range(300, 3000)).fast(2)</span><button data-code="note(&quot;c2 c2 [c3 c2] eb2 c2 [g2 c2] c3 c2&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 3000)).fast(2)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Techno: Industrial Rumble (132 BPM)</h3><p class="dim">Прямой индустриальный ритм с перкуссией rm и fx.</p>
+<div class="try"><span class="ex">s("bd*4, [~ rm]*4, ~ fx ~ ~, hh*16?").gain(0.9)</span><button data-code="s(&quot;bd*4, [~ rm]*4, ~ fx ~ ~, hh*16?&quot;).gain(0.9)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Dubstep: Half-Time Wobble (140 BPM)</h3><p class="dim">Половинчатый бит bd ~ sn ~ с хэтами.</p>
+<div class="try"><span class="ex">s("bd ~ sn ~, hh*8?")</span><button data-code="s(&quot;bd ~ sn ~, hh*8?&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Dubstep: Wobble Bass (140 BPM)</h3><p class="dim">Качающий вобл-бас на wavetable.</p>
+<div class="try"><span class="ex">note("c1 [c1 c1] ~ c1 eb1 [~ eb1] ~ f1").s("wavetable").lpf(sine.range(120, 2000))</span><button data-code="note(&quot;c1 [c1 c1] ~ c1 eb1 [~ eb1] ~ f1&quot;).s(&quot;wavetable&quot;).lpf(sine.range(120, 2000))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>UK Garage: 2-Step Shuffle (130 BPM)</h3><p class="dim">Синкопированный гэридж-ритм со сдвинутой бочкой.</p>
+<div class="try"><span class="ex">s("bd [~ ~ bd] sn [~ bd], [~ hh]*4, ~ ~ ~ [~ cp]")</span><button data-code="s(&quot;bd [~ ~ bd] sn [~ bd], [~ hh]*4, ~ ~ ~ [~ cp]&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>UK Garage: FM Chord Stabs (130 BPM)</h3><p class="dim">Мягкие аккордовые стабы на FM по слабым долям.</p>
+<div class="try"><span class="ex">note("~ [c4,eb4,g4,bb4] ~ [~ [f4,ab4,c5]]").s("fm").lpf(2400).gain(0.8)</span><button data-code="note(&quot;~ [c4,eb4,g4,bb4] ~ [~ [f4,ab4,c5]]&quot;).s(&quot;fm&quot;).lpf(2400).gain(0.8)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Lo-Fi: Chill Chords (85 BPM)</h3><p class="dim">Медленные септаккорды на pluck с вероятностными выпадениями.</p>
+<div class="try"><span class="ex">note("&lt;[c3,eb3,g3,bb3] [f3,ab3,c4,eb4] [ab2,c3,eb3,g3] [g2,b2,d3,f3]&gt;*2?").s("pluck").lpf(1200).gain(0.7)</span><button data-code="note(&quot;&lt;[c3,eb3,g3,bb3] [f3,ab3,c4,eb4] [ab2,c3,eb3,g3] [g2,b2,d3,f3]&gt;*2?&quot;).s(&quot;pluck&quot;).lpf(1200).gain(0.7)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Synthwave: Outrun Bass (118 BPM)</h3><p class="dim">Пульсирующий 8-дольный бас.</p>
+<div class="try"><span class="ex">note("c2*8").s("sawtooth").lpf(sine.range(300, 1100))</span><button data-code="note(&quot;c2*8&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 1100))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Synthwave: Outrun Arp (118 BPM)</h3><p class="dim">Арпеджио на пиле над басом.</p>
+<div class="try"><span class="ex">n("0 4 7 12 7 4 0 -5").add(60).s("sawtooth").lpf(2600).gain(0.8)</span><button data-code="n(&quot;0 4 7 12 7 4 0 -5&quot;).add(60).s(&quot;sawtooth&quot;).lpf(2600).gain(0.8)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Funk: Electro-Funk Octaves (114 BPM)</h3><p class="dim">Октавный электро-фанк бас с квадратной волной.</p>
+<div class="try"><span class="ex">note("c2 c3 [~ c2] c3 eb2 eb3 [f2 g2] bb2").s("square").lpf(sine.range(400, 1900))</span><button data-code="note(&quot;c2 c3 [~ c2] c3 eb2 eb3 [f2 g2] bb2&quot;).s(&quot;square&quot;).lpf(sine.range(400, 1900))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Funk: Slap Bass (110 BPM)</h3><p class="dim">Синкопированный октавный бас на sawtooth.</p>
+<div class="try"><span class="ex">note("c2 c3 [~ c2] c3 [~ eb2] c3 g2 [bb2 c3]").s("sawtooth").lpf(sine.range(500, 2200))</span><button data-code="note(&quot;c2 c3 [~ c2] c3 [~ eb2] c3 g2 [bb2 c3]&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(500, 2200))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Funk: 16th Groove Beat (110 BPM)</h3><p class="dim">Фанк-бит с 16-ми хэтами и гоуст-снейром.</p>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd] [~ bd] bd sn [~ sn?], hh*16")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd] [~ bd] bd sn [~ sn?], hh*16&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Funk: Wah-Wah Pluck Guitar (108 BPM)</h3><p class="dim">Ритм-гитара с вау-фильтром.</p>
+<div class="try"><span class="ex">note("[c4,eb4,g4,bb4](3,8) [~ [c4,eb4,g4,bb4]]*2").s("pluck").lpf(sine.range(350, 2600)).gain(0.85)</span><button data-code="note(&quot;[c4,eb4,g4,bb4](3,8) [~ [c4,eb4,g4,bb4]]*2&quot;).s(&quot;pluck&quot;).lpf(sine.range(350, 2600)).gain(0.85)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Funk: Clavinet Stabs (112 BPM)</h3><p class="dim">Острые аккордовые стабы на слабые доли.</p>
+<div class="try"><span class="ex">note("~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [f4,ab4,c5]").s("pluck").lpf(sine.range(800, 3000))</span><button data-code="note(&quot;~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [f4,ab4,c5]&quot;).s(&quot;pluck&quot;).lpf(sine.range(800, 3000))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Prog House: Pluck Chords (128 BPM)</h3><p class="dim">Пульсирующие аккорды на pluck с открывающимся фильтром.</p>
+<div class="try"><span class="ex">note("&lt;[c3,eb3,g3,bb3] [ab2,c3,eb3,g3] [f2,ab2,c3,eb3] [g2,b2,d3,f3]&gt;*8").s("pluck").lpf(sine.range(300, 3200)).slow(2)</span><button data-code="note(&quot;&lt;[c3,eb3,g3,bb3] [ab2,c3,eb3,g3] [f2,ab2,c3,eb3] [g2,b2,d3,f3]&gt;*8&quot;).s(&quot;pluck&quot;).lpf(sine.range(300, 3200)).slow(2)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Prog House: Melodic Arp (126 BPM)</h3><p class="dim">Переливающееся арпеджио с плавным раскрытием фильтра.</p>
+<div class="try"><span class="ex">n("&lt;[0 4 7 11 14 11 7 4] [-2 2 5 9 12 9 5 2]&gt;*2").add(48).s("sawtooth").lpf(sine.range(250, 2800)).slow(4)</span><button data-code="n(&quot;&lt;[0 4 7 11 14 11 7 4] [-2 2 5 9 12 9 5 2]&gt;*2&quot;).add(48).s(&quot;sawtooth&quot;).lpf(sine.range(250, 2800)).slow(4)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Prog House: Deep Pulse Bass (126 BPM)</h3><p class="dim">Глубокий пульсирующий бас под арпеджио.</p>
+<div class="try"><span class="ex">note("c2*8").s("sine").gain(0.9)</span><button data-code="note(&quot;c2*8&quot;).s(&quot;sine&quot;).gain(0.9)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Psytrance: Full-On Triplets (140 BPM)</h3><p class="dim">Триольный фулл-он бас.</p>
+<div class="try"><span class="ex">note("[~ c2 c2] [~ c2 c2] [~ eb2 eb2] [~ g1 g1]").s("sawtooth").lpf(750)</span><button data-code="note(&quot;[~ c2 c2] [~ c2 c2] [~ eb2 eb2] [~ g1 g1]&quot;).s(&quot;sawtooth&quot;).lpf(750)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Psytrance: Rolling Bass 16ths (138 BPM)</h3><p class="dim">Галопирующий 16-дольный бас с кислотным фильтром.</p>
+<div class="try"><span class="ex">note("[~ c2 c2 c2]*4").s("sawtooth").lpf(sine.range(300, 1800))</span><button data-code="note(&quot;[~ c2 c2 c2]*4&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 1800))" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Psytrance: Kick &amp; Offbeat (138 BPM)</h3><p class="dim">Прямая бочка и хэты на слабую долю.</p>
+<div class="try"><span class="ex">s("bd*4, [~ hh]*4, ~ ~ ~ [~ cp?]")</span><button data-code="s(&quot;bd*4, [~ hh]*4, ~ ~ ~ [~ cp?]&quot;)" onclick="tryIt(this)">Попробовать</button></div>
+<h3>Psytrance: Forest / Goa Lead (142 BPM)</h3><p class="dim">Гипнотическая секвенция с евклидовыми ритмами и FM.</p>
+<div class="try"><span class="ex">n("&lt;0(5,8) 3(5,8) 7(3,8) 10(5,8)&gt;").add(48).s("fm").lpf(sine.range(600, 4000))</span><button data-code="n(&quot;&lt;0(5,8) 3(5,8) 7(3,8) 10(5,8)&gt;&quot;).add(48).s(&quot;fm&quot;).lpf(sine.range(600, 4000))" onclick="tryIt(this)">Попробовать</button></div>
+<h2 id="tips">6. Советы</h2>
+<p>• <b>Ctrl+Enter</b> (внешняя клавиатура) или кнопка <b>EVAL ▶</b> перезапускает код без остановки транспорта — клип сменится по квантованию запуска.</p>
+<p>• Подсветка в редакторе показывает шаги, играющие прямо сейчас.</p>
+<p>• <b>Freeze → MIDI</b> превращает код в обычные ноты, которые можно править в пиано-ролле.</p>
+<p>• Максимум 512 событий на клип. Комментарии: <code>// текст</code>.</p>
+<p>• Ошибка показывается красным под редактором с указанием причины.</p>
+<div class="try"><span class="ex">// bass + drums
+s("bd(3,8), ~ sn ~ &lt;sn cp&gt;, hh*8?").gain(0.9)</span><button data-code="// bass + drums
+s(&quot;bd(3,8), ~ sn ~ &lt;sn cp&gt;, hh*8?&quot;).gain(0.9)" onclick="tryIt(this)">Попробовать</button></div>
+<script>function tryIt(b){var c=b.getAttribute("data-code");if(window.Android&&window.Android.tryCode){window.Android.tryCode(c);}else if(navigator.clipboard){navigator.clipboard.writeText(c);}}</script></body></html>

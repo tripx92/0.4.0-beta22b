@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Strudel guide</title><style>
+:root{--bg:#1E1E1E;--p:#262626;--p2:#333333;--ln:#454545;--tx:#E6E6E6;--dim:#9A9A9A;--or:#FF764D;--gr:#7CD992;--cy:#5CC8E8;--ye:#F2D04B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Roboto,Arial,sans-serif;font-size:15px;line-height:1.5}
+body{padding:12px 14px 60px;max-width:900px;margin:0 auto}
+h1{font-size:21px;margin:6px 0 2px;color:var(--or)} h2{font-size:17px;margin:26px 0 8px;color:var(--or);border-bottom:1px solid var(--ln);padding-bottom:4px}
+h3{font-size:14px;margin:16px 0 4px;color:var(--cy)}
+p{margin:6px 0} .dim{color:var(--dim)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+nav a{color:var(--tx);background:var(--p2);border-radius:4px;padding:6px 10px;text-decoration:none;font-size:13px}
+code,.ex{font-family:"Roboto Mono",monospace,Consolas}
+code{background:var(--p2);padding:1px 5px;border-radius:3px;color:var(--ye);font-size:13px}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:6px;padding:8px 10px;margin:8px 0}
+.try{display:flex;align-items:center;gap:8px;background:#0B1218;border:1px solid var(--ln);border-radius:5px;padding:6px 8px;margin:6px 0}
+.try .ex{flex:1;color:var(--gr);font-size:13px;word-break:break-all;white-space:pre-wrap}
+.try button{flex:none;min-width:84px;min-height:36px;background:var(--or);color:#111;border:0;border-radius:4px;font-weight:bold;font-size:13px}
+.try button:active{filter:brightness(1.25)}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13.5px}
+th,td{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top} th{background:var(--p2);color:var(--or)}
+tr:nth-child(even) td{background:#222}
+.tag{display:inline-block;background:var(--p2);color:var(--cy);border-radius:3px;padding:1px 6px;margin:2px 3px 2px 0;font-family:monospace;font-size:13px}
+.grid{display:flex;flex-wrap:wrap;gap:4px}
+.beats{display:flex;gap:2px;margin:6px 0}.beats div{flex:1;background:var(--p2);text-align:center;padding:4px 0;border-radius:3px;font-size:12px}
+.beats div.on{background:var(--or);color:#111}
+</style></head><body>
+<h1>Strudel · live-coding in TreeDAW</h1><p class="dim">Code is written in English (<code>s()</code>, <code>note()</code>, <code>.fast()</code> …), just like in the original Strudel/TidalCycles. Press <b>Try</b> next to any example: the code goes into the editor, this guide closes and the clip starts playing.</p><nav><a href="#logic">Logic</a><a href="#mini">Mini-notation</a><a href="#funcs">Functions</a><a href="#drums">Drums</a><a href="#synth">Sounds</a><a href="#genres">Genres</a><a href="#tips">Tips</a></nav>
+<h2 id="logic">1. How it works</h2>
+<p>A pattern is <b>one cycle</b>. In TreeDAW <b>1 cycle = 1 bar = 4 beats</b>. Everything in the string is divided <b>equally by spaces</b> into steps of that cycle.</p>
+<div class="card"><b>"bd sn bd sn"</b> → 4 steps, each = 1 beat<div class="beats"><div class="on">bd · 1</div><div>sn · 2</div><div class="on">bd · 3</div><div>sn · 4</div></div><b>"bd sn"</b> → 2 steps, each = 2 beats</div>
+<div class="try"><span class="ex">s("bd sn bd sn")</span><button data-code="s(&quot;bd sn bd sn&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">s("bd sn")</span><button data-code="s(&quot;bd sn&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Grouping <code>[ ]</code></h3><p>Brackets nest steps into a single step: <code>[hh hh]</code> takes the space of one step and is split in two.</p>
+<div class="try"><span class="ex">s("bd [hh hh] sn [hh hh hh]")</span><button data-code="s(&quot;bd [hh hh] sn [hh hh hh]&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Polyphony <code>,</code></h3><p>A comma stacks layers on top of each other — they play at the same time (chords, kick + hat).</p>
+<div class="try"><span class="ex">s("bd ~ bd ~, hh*8")</span><button data-code="s(&quot;bd ~ bd ~, hh*8&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">note("[c3,e3,g3] [d3,f3,a3]")</span><button data-code="note(&quot;[c3,e3,g3] [d3,f3,a3]&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Alternation per cycle <code>&lt; &gt;</code></h3><p>Inside angle brackets <b>one</b> option plays per cycle, in turn: bar 1 – first, bar 2 – second, etc. The clip length becomes the number of options.</p>
+<div class="try"><span class="ex">s("bd &lt;sn cp&gt; bd &lt;rm [sn sn]&gt;")</span><button data-code="s(&quot;bd &lt;sn cp&gt; bd &lt;rm [sn sn]&gt;&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">note("&lt;c3 e3 g3 b3&gt;")</span><button data-code="note(&quot;&lt;c3 e3 g3 b3&gt;&quot;)" onclick="tryIt(this)">Try</button></div>
+<h2 id="mini">2. Mini-notation table</h2>
+<table><tr><th>Sign</th><th>What it does</th><th>Example</th></tr>
+<tr><td><code>~</code></td><td>rest (silence for one step)</td><td><div class="try"><span class="ex">s("bd ~ sn ~")</span><button data-code="s(&quot;bd ~ sn ~&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>*2</code></td><td>speed up: the step plays 2 times in its slot</td><td><div class="try"><span class="ex">s("bd hh*2 sn hh*3")</span><button data-code="s(&quot;bd hh*2 sn hh*3&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>/2</code></td><td>slow down: the step stretches over 2 cycles</td><td><div class="try"><span class="ex">note("c3 e3/2")</span><button data-code="note(&quot;c3 e3/2&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>!3</code></td><td>repeat: 3 identical steps in a row</td><td><div class="try"><span class="ex">s("bd!3 sn")</span><button data-code="s(&quot;bd!3 sn&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>@3</code></td><td>weight: step is 3 times longer than the others</td><td><div class="try"><span class="ex">note("c3@3 e3")</span><button data-code="note(&quot;c3@3 e3&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>?</code></td><td>probability: the step randomly drops out (50 %)</td><td><div class="try"><span class="ex">s("hh*8?")</span><button data-code="s(&quot;hh*8?&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>(3,8)</code></td><td>euclidean rhythm: 3 hits spread evenly over 8 steps</td><td><div class="try"><span class="ex">s("bd(3,8)")</span><button data-code="s(&quot;bd(3,8)&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>(3,8,2)</code></td><td>same, rotated by 2 steps</td><td><div class="try"><span class="ex">s("bd(3,8,2)")</span><button data-code="s(&quot;bd(3,8,2)&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>[a b]</code></td><td>group inside a step</td><td><div class="try"><span class="ex">s("bd [sn sn]")</span><button data-code="s(&quot;bd [sn sn]&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>a, b</code></td><td>layers at the same time</td><td><div class="try"><span class="ex">s("bd*2, hh*4")</span><button data-code="s(&quot;bd*2, hh*4&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>&lt;a b&gt;</code></td><td>one option per cycle</td><td><div class="try"><span class="ex">s("&lt;bd sn&gt;*2")</span><button data-code="s(&quot;&lt;bd sn&gt;*2&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+</table>
+<p class="dim">Signs can be combined: <code>bd(3,8)*2</code>, <code>[bd sn]!2</code>, <code>hh*4?</code>.</p>
+<div class="try"><span class="ex">s("bd(3,8) hh*4?, ~ cp")</span><button data-code="s(&quot;bd(3,8) hh*4?, ~ cp&quot;)" onclick="tryIt(this)">Try</button></div>
+<h2 id="funcs">3. Generators and methods</h2>
+<h3>Generators (how code starts)</h3>
+<table><tr><th>Function</th><th>Takes</th><th>Example</th></tr>
+<tr><td><code>s("…") / sound("…")</code></td><td>drum names (bd sn hh …)</td><td><div class="try"><span class="ex">s("bd sn hh oh")</span><button data-code="s(&quot;bd sn hh oh&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>note("…")</code></td><td>note names (c3 eb2 g#4) or MIDI numbers</td><td><div class="try"><span class="ex">note("c3 eb3 g3 bb3")</span><button data-code="note(&quot;c3 eb3 g3 bb3&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>n("…")</code></td><td>semitone offsets from C3 (0 = C3)</td><td><div class="try"><span class="ex">n("0 3 7 10")</span><button data-code="n(&quot;0 3 7 10&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+</table>
+<h3>Methods (chained with a dot)</h3>
+<table><tr><th>Method</th><th>What it does</th><th>Example</th></tr>
+<tr><td><code>.fast(n)</code></td><td>n times faster (the whole pattern)</td><td><div class="try"><span class="ex">s("bd sn").fast(2)</span><button data-code="s(&quot;bd sn&quot;).fast(2)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.slow(n)</code></td><td>n times slower</td><td><div class="try"><span class="ex">note("c3 e3 g3 b3").slow(2)</span><button data-code="note(&quot;c3 e3 g3 b3&quot;).slow(2)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.rev()</code></td><td>play backwards</td><td><div class="try"><span class="ex">n("0 2 4 7").rev()</span><button data-code="n(&quot;0 2 4 7&quot;).rev()" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.add(n)</code></td><td>transpose by n semitones (not for drums)</td><td><div class="try"><span class="ex">n("0 3 7").add(12)</span><button data-code="n(&quot;0 3 7&quot;).add(12)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.gain(x)</code></td><td>volume 0…2 (note velocity)</td><td><div class="try"><span class="ex">s("hh*8").gain(0.5)</span><button data-code="s(&quot;hh*8&quot;).gain(0.5)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.lpf(hz)</code></td><td>low-pass filter, 20…20000 Hz</td><td><div class="try"><span class="ex">note("c2 c2 eb2 g2").s("sawtooth").lpf(600)</span><button data-code="note(&quot;c2 c2 eb2 g2&quot;).s(&quot;sawtooth&quot;).lpf(600)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.hpf(hz)</code></td><td>high-pass filter</td><td><div class="try"><span class="ex">note("c4 e4 g4").s("square").hpf(500)</span><button data-code="note(&quot;c4 e4 g4&quot;).s(&quot;square&quot;).hpf(500)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.lpf(sine.range(a,b))</code></td><td>moving cutoff: LFO sine/tri/saw/square; may add .slow(n) / .fast(n)</td><td><div class="try"><span class="ex">note("c2 [~ c3] eb2 g1").s("sawtooth").lpf(sine.range(300, 2400))</span><button data-code="note(&quot;c2 [~ c3] eb2 g1&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 2400))" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.every(n, "rev")</code></td><td>every n-th cycle applies "rev" or "fast2"</td><td><div class="try"><span class="ex">note("c3 e3 g3 b3").every(4, "rev")</span><button data-code="note(&quot;c3 e3 g3 b3&quot;).every(4, &quot;rev&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+<tr><td><code>.s("name")</code></td><td>choose the sound (see “Sounds”)</td><td><div class="try"><span class="ex">note("c3 g3").s("pluck")</span><button data-code="note(&quot;c3 g3&quot;).s(&quot;pluck&quot;)" onclick="tryIt(this)">Try</button></div></td></tr>
+</table>
+<h2 id="drums">4. Drums (for s and sound)</h2>
+<table><tr><th>Name</th><th>Sound</th><th>Aliases</th></tr>
+<tr><td><span class="tag">bd</span></td><td>bass drum</td><td class="dim">kick</td></tr>
+<tr><td><span class="tag">sn</span></td><td>snare</td><td class="dim">sd, snare</td></tr>
+<tr><td><span class="tag">hh</span></td><td>closed hi-hat</td><td class="dim">ch</td></tr>
+<tr><td><span class="tag">oh</span></td><td>open hi-hat</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">cp</span></td><td>clap</td><td class="dim">clap</td></tr>
+<tr><td><span class="tag">rm</span></td><td>rimshot</td><td class="dim">rim</td></tr>
+<tr><td><span class="tag">cy</span></td><td>cymbal / crash</td><td class="dim">cr, crash</td></tr>
+<tr><td><span class="tag">sh</span></td><td>shaker</td><td class="dim">shaker</td></tr>
+<tr><td><span class="tag">lt</span></td><td>low tom</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">mt</span></td><td>mid tom</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">ht</span></td><td>high tom</td><td class="dim">—</td></tr>
+<tr><td><span class="tag">cb</span></td><td>cowbell</td><td class="dim">cow</td></tr>
+<tr><td><span class="tag">fx</span></td><td>fx hit (zap)</td><td class="dim">zap</td></tr>
+</table>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd], hh*8, ~ ~ ~ oh")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd], hh*8, ~ ~ ~ oh&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">s("bd lt mt ht cy")</span><button data-code="s(&quot;bd lt mt ht cy&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">s("[~ rm]*2, sh*8, ~ cp ~ cb").gain(0.8)</span><button data-code="s(&quot;[~ rm]*2, sh*8, ~ cp ~ cb&quot;).gain(0.8)" onclick="tryIt(this)">Try</button></div>
+<h2 id="synth">5. Sounds (method .s)</h2>
+<p>For <code>note()</code> and <code>n()</code> the sound is chosen with <code>.s("…")</code>.</p>
+<table><tr><th>Name</th><th>Character</th></tr>
+<tr><td><span class="tag">sawtooth</span></td><td>(saw) rich sawtooth — basses and leads</td></tr>
+<tr><td><span class="tag">square</span></td><td>hollow square wave</td></tr>
+<tr><td><span class="tag">sine</span></td><td>pure sine — sub bass</td></tr>
+<tr><td><span class="tag">triangle</span></td><td>(tri) soft triangle</td></tr>
+<tr><td><span class="tag">fm</span></td><td>FM: metallic bell-like tones</td></tr>
+<tr><td><span class="tag">wavetable</span></td><td>(wt) wavetable, evolving timbre</td></tr>
+<tr><td><span class="tag">pluck</span></td><td>plucked string (Karplus-Strong)</td></tr>
+<tr><td><span class="tag">drums</span></td><td>drum kit: notes 36–51 → bd…fx</td></tr>
+</table>
+<div class="try"><span class="ex">note("c2 c2 eb2 g2").s("sawtooth").lpf(500)</span><button data-code="note(&quot;c2 c2 eb2 g2&quot;).s(&quot;sawtooth&quot;).lpf(500)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">note("c1 ~ c1 eb1").s("sine")</span><button data-code="note(&quot;c1 ~ c1 eb1&quot;).s(&quot;sine&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">note("c4 e4 g4 e4").s("square").gain(0.6)</span><button data-code="note(&quot;c4 e4 g4 e4&quot;).s(&quot;square&quot;).gain(0.6)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">n("0 3 7 10 12 10 7 3").add(12).s("fm")</span><button data-code="n(&quot;0 3 7 10 12 10 7 3&quot;).add(12).s(&quot;fm&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">note("&lt;c3 e3 g3 b3&gt;*4").s("pluck")</span><button data-code="note(&quot;&lt;c3 e3 g3 b3&gt;*4&quot;).s(&quot;pluck&quot;)" onclick="tryIt(this)">Try</button></div>
+<div class="try"><span class="ex">note("[c3,e3,g3] [bb2,d3,f3]").s("wavetable").slow(2)</span><button data-code="note(&quot;[c3,e3,g3] [bb2,d3,f3]&quot;).s(&quot;wavetable&quot;).slow(2)" onclick="tryIt(this)">Try</button></div>
+<h2 id="genres">Genres: ready-made presets</h2>
+<p>The recommended tempo is in the title - set it as BPM. One clip plays one sound, so bass, chords and drums are separate presets on different tracks.</p>
+<h3>Phonk: Drift Cowbell (130 BPM)</h3><p class="dim">Cowbell melody over a four-on-the-floor kick and hats.</p>
+<div class="try"><span class="ex">s("bd*4, cb ~ [cb cb] ~ cb ~ cb [~ cb], [~ hh]*4").gain(0.9)</span><button data-code="s(&quot;bd*4, cb ~ [cb cb] ~ cb ~ cb [~ cb], [~ hh]*4&quot;).gain(0.9)" onclick="tryIt(this)">Try</button></div>
+<h3>Phonk: 808 Bassline (130 BPM)</h3><p class="dim">Heavy 808 sub bass in a syncopated rhythm with clap and hats.</p>
+<div class="try"><span class="ex">s("808 ~ [~ 808] ~ 808 ~ ~ [808 808], ~ ~ ~ ~ cp ~ ~ ~, hh*8")</span><button data-code="s(&quot;808 ~ [~ 808] ~ 808 ~ ~ [808 808], ~ ~ ~ ~ cp ~ ~ ~, hh*8&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Trap: Hi-Hat Rolls (140 BPM)</h3><p class="dim">Fast hi-hat rolls hh*6 / hh*8 over 808 and snare.</p>
+<div class="try"><span class="ex">s("808(3,8), ~ ~ ~ ~ sn ~ ~ ~, hh*8 hh*8 [hh*6 hh*3] hh*8")</span><button data-code="s(&quot;808(3,8), ~ ~ ~ ~ sn ~ ~ ~, hh*8 hh*8 [hh*6 hh*3] hh*8&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>DnB: 2-Step Beat (175 BPM)</h3><p class="dim">Classic broken beat with 16th hats and <> fills.</p>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd], hh*16, &lt;~ ~ ~ [~ cp*2]&gt;")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd], hh*16, &lt;~ ~ ~ [~ cp*2]&gt;&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>DnB: Reese / Neuro Bass (175 BPM)</h3><p class="dim">Growling wavetable bass with a sweeping filter.</p>
+<div class="try"><span class="ex">note("c1 [~ c1] eb1 &lt;g1 f1&gt;").s("wavetable").lpf(sine.range(160, 2200))</span><button data-code="note(&quot;c1 [~ c1] eb1 &lt;g1 f1&gt;&quot;).s(&quot;wavetable&quot;).lpf(sine.range(160, 2200))" onclick="tryIt(this)">Try</button></div>
+<h3>DnB: Liquid FM Arp (174 BPM)</h3><p class="dim">Soft liquid FM arpeggio over changing chords.</p>
+<div class="try"><span class="ex">n("&lt;[0 3 7 10 12 10 7 3] [8 12 15 19 20 19 15 12] [5 8 12 15 17 15 12 8] [7 11 14 17 19 17 14 11]&gt;").s("fm").lpf(1600).gain(0.75)</span><button data-code="n(&quot;&lt;[0 3 7 10 12 10 7 3] [8 12 15 19 20 19 15 12] [5 8 12 15 17 15 12 8] [7 11 14 17 19 17 14 11]&gt;&quot;).s(&quot;fm&quot;).lpf(1600).gain(0.75)" onclick="tryIt(this)">Try</button></div>
+<h3>DnB: Jungle Chop (172 BPM)</h3><p class="dim">Chopped jungle break, reversed every 4th cycle.</p>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd] [~ sn] bd sn [rm sn], hh*8").every(4, "rev")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd] [~ sn] bd sn [rm sn], hh*8&quot;).every(4, &quot;rev&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Tech House: Club Groove (126 BPM)</h3><p class="dim">Tight four-on-the-floor kick, clap, offbeat open hat.</p>
+<div class="try"><span class="ex">s("bd*4, ~ cp ~ cp, [~ oh]*4, hh*8").gain(0.9)</span><button data-code="s(&quot;bd*4, ~ cp ~ cp, [~ oh]*4, hh*8&quot;).gain(0.9)" onclick="tryIt(this)">Try</button></div>
+<h3>Tech House: Rolling Bass (126 BPM)</h3><p class="dim">Bouncy rolling bassline for the club groove.</p>
+<div class="try"><span class="ex">note("[~ c2 ~ c2] [~ c2 eb2 ~] [~ c2 ~ g1] [~ c2 bb1 ~]").s("sawtooth").lpf(sine.range(250, 1400))</span><button data-code="note(&quot;[~ c2 ~ c2] [~ c2 eb2 ~] [~ c2 ~ g1] [~ c2 bb1 ~]&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(250, 1400))" onclick="tryIt(this)">Try</button></div>
+<h3>Techno: Acid 303 (132 BPM)</h3><p class="dim">Pulsing 16th acid line with a sweeping filter.</p>
+<div class="try"><span class="ex">note("c2 c2 [c3 c2] eb2 c2 [g2 c2] c3 c2").s("sawtooth").lpf(sine.range(300, 3000)).fast(2)</span><button data-code="note(&quot;c2 c2 [c3 c2] eb2 c2 [g2 c2] c3 c2&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 3000)).fast(2)" onclick="tryIt(this)">Try</button></div>
+<h3>Techno: Industrial Rumble (132 BPM)</h3><p class="dim">Driving industrial rhythm with rm and fx percussion.</p>
+<div class="try"><span class="ex">s("bd*4, [~ rm]*4, ~ fx ~ ~, hh*16?").gain(0.9)</span><button data-code="s(&quot;bd*4, [~ rm]*4, ~ fx ~ ~, hh*16?&quot;).gain(0.9)" onclick="tryIt(this)">Try</button></div>
+<h3>Dubstep: Half-Time Wobble (140 BPM)</h3><p class="dim">Half-time beat bd ~ sn ~ with hats.</p>
+<div class="try"><span class="ex">s("bd ~ sn ~, hh*8?")</span><button data-code="s(&quot;bd ~ sn ~, hh*8?&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Dubstep: Wobble Bass (140 BPM)</h3><p class="dim">Wobbling wavetable bass.</p>
+<div class="try"><span class="ex">note("c1 [c1 c1] ~ c1 eb1 [~ eb1] ~ f1").s("wavetable").lpf(sine.range(120, 2000))</span><button data-code="note(&quot;c1 [c1 c1] ~ c1 eb1 [~ eb1] ~ f1&quot;).s(&quot;wavetable&quot;).lpf(sine.range(120, 2000))" onclick="tryIt(this)">Try</button></div>
+<h3>UK Garage: 2-Step Shuffle (130 BPM)</h3><p class="dim">Syncopated garage rhythm with a shifted kick.</p>
+<div class="try"><span class="ex">s("bd [~ ~ bd] sn [~ bd], [~ hh]*4, ~ ~ ~ [~ cp]")</span><button data-code="s(&quot;bd [~ ~ bd] sn [~ bd], [~ hh]*4, ~ ~ ~ [~ cp]&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>UK Garage: FM Chord Stabs (130 BPM)</h3><p class="dim">Soft FM chord stabs on the off-beats.</p>
+<div class="try"><span class="ex">note("~ [c4,eb4,g4,bb4] ~ [~ [f4,ab4,c5]]").s("fm").lpf(2400).gain(0.8)</span><button data-code="note(&quot;~ [c4,eb4,g4,bb4] ~ [~ [f4,ab4,c5]]&quot;).s(&quot;fm&quot;).lpf(2400).gain(0.8)" onclick="tryIt(this)">Try</button></div>
+<h3>Lo-Fi: Chill Chords (85 BPM)</h3><p class="dim">Slow seventh chords on pluck with random drop-outs.</p>
+<div class="try"><span class="ex">note("&lt;[c3,eb3,g3,bb3] [f3,ab3,c4,eb4] [ab2,c3,eb3,g3] [g2,b2,d3,f3]&gt;*2?").s("pluck").lpf(1200).gain(0.7)</span><button data-code="note(&quot;&lt;[c3,eb3,g3,bb3] [f3,ab3,c4,eb4] [ab2,c3,eb3,g3] [g2,b2,d3,f3]&gt;*2?&quot;).s(&quot;pluck&quot;).lpf(1200).gain(0.7)" onclick="tryIt(this)">Try</button></div>
+<h3>Synthwave: Outrun Bass (118 BPM)</h3><p class="dim">Pulsing eighth-note bass.</p>
+<div class="try"><span class="ex">note("c2*8").s("sawtooth").lpf(sine.range(300, 1100))</span><button data-code="note(&quot;c2*8&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 1100))" onclick="tryIt(this)">Try</button></div>
+<h3>Synthwave: Outrun Arp (118 BPM)</h3><p class="dim">Sawtooth arpeggio lead.</p>
+<div class="try"><span class="ex">n("0 4 7 12 7 4 0 -5").add(60).s("sawtooth").lpf(2600).gain(0.8)</span><button data-code="n(&quot;0 4 7 12 7 4 0 -5&quot;).add(60).s(&quot;sawtooth&quot;).lpf(2600).gain(0.8)" onclick="tryIt(this)">Try</button></div>
+<h3>Funk: Electro-Funk Octaves (114 BPM)</h3><p class="dim">Electro-funk octave bass on a square wave.</p>
+<div class="try"><span class="ex">note("c2 c3 [~ c2] c3 eb2 eb3 [f2 g2] bb2").s("square").lpf(sine.range(400, 1900))</span><button data-code="note(&quot;c2 c3 [~ c2] c3 eb2 eb3 [f2 g2] bb2&quot;).s(&quot;square&quot;).lpf(sine.range(400, 1900))" onclick="tryIt(this)">Try</button></div>
+<h3>Funk: Slap Bass (110 BPM)</h3><p class="dim">Syncopated octave bass on sawtooth.</p>
+<div class="try"><span class="ex">note("c2 c3 [~ c2] c3 [~ eb2] c3 g2 [bb2 c3]").s("sawtooth").lpf(sine.range(500, 2200))</span><button data-code="note(&quot;c2 c3 [~ c2] c3 [~ eb2] c3 g2 [bb2 c3]&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(500, 2200))" onclick="tryIt(this)">Try</button></div>
+<h3>Funk: 16th Groove Beat (110 BPM)</h3><p class="dim">Funk beat with 16th hats and ghost snares.</p>
+<div class="try"><span class="ex">s("bd [~ bd] sn [~ bd] [~ bd] bd sn [~ sn?], hh*16")</span><button data-code="s(&quot;bd [~ bd] sn [~ bd] [~ bd] bd sn [~ sn?], hh*16&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Funk: Wah-Wah Pluck Guitar (108 BPM)</h3><p class="dim">Wah-style rhythm guitar.</p>
+<div class="try"><span class="ex">note("[c4,eb4,g4,bb4](3,8) [~ [c4,eb4,g4,bb4]]*2").s("pluck").lpf(sine.range(350, 2600)).gain(0.85)</span><button data-code="note(&quot;[c4,eb4,g4,bb4](3,8) [~ [c4,eb4,g4,bb4]]*2&quot;).s(&quot;pluck&quot;).lpf(sine.range(350, 2600)).gain(0.85)" onclick="tryIt(this)">Try</button></div>
+<h3>Funk: Clavinet Stabs (112 BPM)</h3><p class="dim">Sharp chord stabs on the weak beats.</p>
+<div class="try"><span class="ex">note("~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [f4,ab4,c5]").s("pluck").lpf(sine.range(800, 3000))</span><button data-code="note(&quot;~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [c4,eb4,g4,bb4] ~ [f4,ab4,c5]&quot;).s(&quot;pluck&quot;).lpf(sine.range(800, 3000))" onclick="tryIt(this)">Try</button></div>
+<h3>Prog House: Pluck Chords (128 BPM)</h3><p class="dim">Pulsing pluck chords with an opening filter.</p>
+<div class="try"><span class="ex">note("&lt;[c3,eb3,g3,bb3] [ab2,c3,eb3,g3] [f2,ab2,c3,eb3] [g2,b2,d3,f3]&gt;*8").s("pluck").lpf(sine.range(300, 3200)).slow(2)</span><button data-code="note(&quot;&lt;[c3,eb3,g3,bb3] [ab2,c3,eb3,g3] [f2,ab2,c3,eb3] [g2,b2,d3,f3]&gt;*8&quot;).s(&quot;pluck&quot;).lpf(sine.range(300, 3200)).slow(2)" onclick="tryIt(this)">Try</button></div>
+<h3>Prog House: Melodic Arp (126 BPM)</h3><p class="dim">Shimmering arpeggio with a slowly opening filter.</p>
+<div class="try"><span class="ex">n("&lt;[0 4 7 11 14 11 7 4] [-2 2 5 9 12 9 5 2]&gt;*2").add(48).s("sawtooth").lpf(sine.range(250, 2800)).slow(4)</span><button data-code="n(&quot;&lt;[0 4 7 11 14 11 7 4] [-2 2 5 9 12 9 5 2]&gt;*2&quot;).add(48).s(&quot;sawtooth&quot;).lpf(sine.range(250, 2800)).slow(4)" onclick="tryIt(this)">Try</button></div>
+<h3>Prog House: Deep Pulse Bass (126 BPM)</h3><p class="dim">Deep pulsing bass under the arp.</p>
+<div class="try"><span class="ex">note("c2*8").s("sine").gain(0.9)</span><button data-code="note(&quot;c2*8&quot;).s(&quot;sine&quot;).gain(0.9)" onclick="tryIt(this)">Try</button></div>
+<h3>Psytrance: Full-On Triplets (140 BPM)</h3><p class="dim">Full-on triplet bass.</p>
+<div class="try"><span class="ex">note("[~ c2 c2] [~ c2 c2] [~ eb2 eb2] [~ g1 g1]").s("sawtooth").lpf(750)</span><button data-code="note(&quot;[~ c2 c2] [~ c2 c2] [~ eb2 eb2] [~ g1 g1]&quot;).s(&quot;sawtooth&quot;).lpf(750)" onclick="tryIt(this)">Try</button></div>
+<h3>Psytrance: Rolling Bass 16ths (138 BPM)</h3><p class="dim">Galloping 16th bass with an acid filter.</p>
+<div class="try"><span class="ex">note("[~ c2 c2 c2]*4").s("sawtooth").lpf(sine.range(300, 1800))</span><button data-code="note(&quot;[~ c2 c2 c2]*4&quot;).s(&quot;sawtooth&quot;).lpf(sine.range(300, 1800))" onclick="tryIt(this)">Try</button></div>
+<h3>Psytrance: Kick &amp; Offbeat (138 BPM)</h3><p class="dim">Four-on-the-floor kick and offbeat hats.</p>
+<div class="try"><span class="ex">s("bd*4, [~ hh]*4, ~ ~ ~ [~ cp?]")</span><button data-code="s(&quot;bd*4, [~ hh]*4, ~ ~ ~ [~ cp?]&quot;)" onclick="tryIt(this)">Try</button></div>
+<h3>Psytrance: Forest / Goa Lead (142 BPM)</h3><p class="dim">Hypnotic Euclidean FM sequence.</p>
+<div class="try"><span class="ex">n("&lt;0(5,8) 3(5,8) 7(3,8) 10(5,8)&gt;").add(48).s("fm").lpf(sine.range(600, 4000))</span><button data-code="n(&quot;&lt;0(5,8) 3(5,8) 7(3,8) 10(5,8)&gt;&quot;).add(48).s(&quot;fm&quot;).lpf(sine.range(600, 4000))" onclick="tryIt(this)">Try</button></div>
+<h2 id="tips">6. Tips</h2>
+<p>• <b>Ctrl+Enter</b> (external keyboard) or the <b>EVAL ▶</b> button re-evaluates code without stopping the transport — the clip switches on launch quantisation.</p>
+<p>• The editor highlights the steps that are playing right now.</p>
+<p>• <b>Freeze → MIDI</b> turns the code into regular notes you can edit in the piano roll.</p>
+<p>• At most 512 events per clip. Comments: <code>// text</code>.</p>
+<p>• Errors are shown in red under the editor with the reason.</p>
+<div class="try"><span class="ex">// bass + drums
+s("bd(3,8), ~ sn ~ &lt;sn cp&gt;, hh*8?").gain(0.9)</span><button data-code="// bass + drums
+s(&quot;bd(3,8), ~ sn ~ &lt;sn cp&gt;, hh*8?&quot;).gain(0.9)" onclick="tryIt(this)">Try</button></div>
+<script>function tryIt(b){var c=b.getAttribute("data-code");if(window.Android&&window.Android.tryCode){window.Android.tryCode(c);}else if(navigator.clipboard){navigator.clipboard.writeText(c);}}</script></body></html>
